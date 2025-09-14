@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XPost - Video Download and Sharing Tool</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>XPost</h1>
+            <p>Quickly download and share videos and media files</p>
+        </header>
+
+        <main>
+            <div class="upload-container">
+                <h2>Submit Media Link</h2>
+                <p>YouTube, Vimeo, M3U8 (streaming), images, and 1000+ other platforms are supported</p>
+                
+                <div class="form-container">
+                    <form id="video-form">
+                        <div class="input-group">
+                            <i class="fas fa-link"></i>
+                            <input type="url" id="video-url" placeholder="Paste media link here..." required>
+                        </div>
+                        <button type="submit" id="submit-btn">
+                            <i class="fas fa-cloud-upload-alt"></i> Download Media
+                        </button>
+                    </form>
+                </div>
+
+                <div id="loading" class="hidden">
+                    <div class="spinner"></div>
+                    <p>Downloading media, please wait...</p>
+                </div>
+
+                <div id="result" class="hidden">
+                    <h3>Media uploaded successfully!</h3>
+                    <div class="result-details">
+                        <p>You can share this direct access link:</p>
+                        <div class="link-container">
+                            <input type="text" id="share-link" readonly>
+                            <button id="copy-btn">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        <p class="expiration-note">Note: This file will be deleted after <span id="expiration-time">24 hours</span>.</p>
+                        <div class="button-group">
+                            <a id="view-link" class="view-btn" target="_blank">
+                                <i class="fas fa-download"></i> Download
+                            </a>
+                            <a id="watch-button" class="watch-btn" target="_blank">
+                                <i class="fas fa-play-circle"></i> Watch
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-container">
+                <h2>How Does It Work?</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="fas fa-paste"></i>
+                        </div>
+                        <div class="step-content">
+                            <h3>1. Add the Link</h3>
+                            <p>Paste the link of the video or media file</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="fas fa-server"></i>
+                        </div>
+                        <div class="step-content">
+                            <h3>2. Uploaded to Server</h3>
+                            <p>The file is downloaded to our server and stored with its original filename</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="fas fa-share-alt"></i>
+                        </div>
+                        <div class="step-content">
+                            <h3>3. Direct Link</h3>
+                            <p>You get a link that provides direct access to the file</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features-container">
+                <h2>Supported Formats</h2>
+                <div class="features">
+                    <div class="feature">
+                        <i class="fas fa-film"></i>
+                        <h3>Media Files</h3>
+                        <p>MP4, MKV, AVI, MOV, WEBM, FLV, TS, JPG, PNG, GIF</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-stream"></i>
+                        <h3>Streaming URLs</h3>
+                        <p>M3U8, M3U, MPD, HLS and other streaming protocols</p>
+                    </div>
+                    <div class="feature">
+                        <i class="fab fa-youtube"></i>
+                        <h3>Media Platforms</h3>
+                        <p>YouTube, Vimeo, Twitch, TikTok, Instagram, Twitter, Dailymotion and 1000+ more</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="api-info">
+                <h2>API Usage</h2>
+                <p>You can also download media links programmatically using the XPost API.</p>
+                <div class="code-block">
+                    <pre><code>
+// Download media:
+POST /api/download
+Content-Type: application/json
+
+{
+    "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+}
+
+// Response:
+{
+    "success": true,
+    "filename": "media_title.mp4",
+    "slug": "media-title-x8k9m2n1",
+    "link": "http://localhost:5000/media_title.mp4",
+    "expiration": "2025-03-28T13:22:08-08:00"
+}
+
+// Get media information (by filename, ID, or slug):
+GET /api/info/{identifier}
+
+// Access methods:
+/{filename}           - Direct file download
+/file/{filename}      - Video player interface
+/watch/{slug}         - Access by slug
+                    </code></pre>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 XPost - All rights reserved</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

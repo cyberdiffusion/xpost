@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ filename }} - XPost Video Player</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* PlayerJS özel stilleri */
+        .video-player-wrapper {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 oranı */
+            background-color: #000;
+            margin: 20px 0;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+        
+        #player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="logo">
+                <h1>XPost</h1>
+            </a>
+            <p>Video Viewing and Sharing Tool</p>
+        </header>
+
+        <main>
+            <div class="player-container">
+                <h2>{{ filename }}</h2>
+                
+                <div class="video-player-wrapper">
+                    <!-- PlayerJS ile oynatıcı oluşturulacak div -->
+                    <div id="player"></div>
+                </div>
+                
+                <div class="video-actions">
+                    <div class="share-section">
+                        <p>Share this video:</p>
+                        <div class="share-input">
+                            <input type="text" id="share-url" value="{{ request.url }}" readonly>
+                            <button id="copy-btn" class="copy-button">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <a href="/{{ filename }}" download class="download-btn">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                        <a href="/" class="back-btn">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </div>
+                    
+                    <div class="expiration-info">
+                        <i class="fas fa-clock"></i> This video will be automatically deleted in <span id="expiration-time" data-expiration="{{ expiration }}">{{ remaining_time }}</span>.
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 XPost - All rights reserved</p>
+        </footer>
+    </div>
+
+    <!-- PlayerJS kütüphanesi -->
+    <script src="{{ url_for('static', filename='js/playerjs.js') }}"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Try PlayerJS first
+            try {
+                var player = new Playerjs({
+                    id: "player",
+                    file: "{{ file_url }}",
+                    poster: "",
+                    autoplay: false,
+                    volume: 80,
+                    mute: false,
+                    loop: false,
+                    bgcolor: "#000000",
+                    skin: true,
+                    title: "{{ filename }}",
+                    vast: false,
+                    vasturl: "",
+                    aspectratio: true,
+                    preload: "metadata",
+                    share: [
+                        {
+                            title: "XPost",
+                            url: window.location.href
+                        }
+                    ]
+                });
+                
+                // Handle player errors
+                player.api("error", function(e) {
+                    console.log("PlayerJS error: ", e);
+                    showFallbackPlayer();
+                });
+                
+                // Check if player loaded successfully after 3 seconds
+                setTimeout(function() {
+                    if (!player || typeof player.api !== 'function') {
+                        console.log("PlayerJS failed to load, using fallback");
+                        showFallbackPlayer();
+                    }
+                }, 3000);
+                
+            } catch (error) {
+                console.log("PlayerJS initialization error:", error);
+                showFallbackPlayer();
+            }
+            
+            // Fallback HTML5 video player
+            function showFallbackPlayer() {
+                const playerDiv = document.getElementById('player');
+                playerDiv.innerHTML = `
+                    <video controls style="width: 100%; height: 100%; background: #000;">
+                        <source src="{{ file_url }}" type="video/mp4">
+                        <source src="{{ file_url }}" type="video/webm">
+                        <source src="{{ file_url }}" type="video/quicktime">
+                        Your browser does not support the video tag.
+                    </video>
+                `;
+                
+                // Hide alternative message since we have a working player
+                const altMessage = document.getElementById('alternative-message');
+                if (altMessage) {
+                    altMessage.style.display = 'none';
+                }
+            }
+            
+            // Copy button functionality
+            const copyBtn = document.getElementById('copy-btn');
+            const shareUrl = document.getElementById('share-url');
+            
+            copyBtn.addEventListener('click', function() {
+                shareUrl.select();
+                document.execCommand('copy');
+                
+                // Show copy feedback
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied';
+                
+                setTimeout(function() {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+            
+            // Update countdown timer
+            function updateCountdown() {
+                const expirationTime = document.getElementById('expiration-time');
+                const expirationDate = new Date(expirationTime.dataset.expiration);
+                const now = new Date();
+                
+                const diffMs = expirationDate - now;
+                if (diffMs <= 0) {
+                    expirationTime.textContent = "very soon";
+                    return;
+                }
+                
+                const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+                const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+                
+                expirationTime.textContent = `${diffHrs} hours ${diffMins} minutes`;
+            }
+            
+            // Update countdown every minute
+            updateCountdown();
+            setInterval(updateCountdown, 60000);
+        });
+    </script>
+    
+    <!-- Fallback message for incompatible formats -->
+    <div id="alternative-message" style="display:none; margin-top: 20px; padding: 15px; background-color: #fff8e1; border-radius: 4px;">
+        <p><i class="fas fa-exclamation-circle"></i> Your browser cannot play this video format. Please try downloading the video and opening it with your local player.</p>
+    </div>
+</body>
+</html>

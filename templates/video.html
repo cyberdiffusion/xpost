@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ video.original_filename }} - XPost</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="logo">
+                <h1>XPost</h1>
+            </a>
+            <p>Video Sharing Tool</p>
+        </header>
+
+        <main>
+            <div class="video-container">
+                <h2>{{ video.original_filename }}</h2>
+                
+                <div class="video-player">
+                    <video controls autoplay>
+                        <source src="{{ url_for('stream_video', video_id=video.id) }}" type="video/mp4">
+                        Your browser does not support the video element.
+                    </video>
+                </div>
+                
+                <div class="video-details">
+                    <p>
+                        <i class="fas fa-clock"></i> 
+                        Upload time: <span id="upload-time" data-timestamp="{{ video.timestamp }}">{{ video.timestamp }}</span>
+                    </p>
+                    <p>
+                        <i class="fas fa-exclamation-triangle"></i>
+                        This video will be automatically deleted in <span id="expiration" data-timestamp="{{ video.timestamp }}">24 hours</span>
+                    </p>
+                    <div class="action-buttons">
+                        <a href="{{ url_for('stream_video', video_id=video.id) }}" download="{{ video.original_filename }}" class="download-btn">
+                            <i class="fas fa-download"></i> Download
+                        </a>
+                        <button id="copy-link-btn" data-link="{{ request.url }}">
+                            <i class="fas fa-share-alt"></i> Copy Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="back-container">
+                <a href="/" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Home
+                </a>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2025 XPost - All rights reserved</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/video.js') }}"></script>
+</body>
+</html>
